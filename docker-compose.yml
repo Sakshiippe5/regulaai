@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: regulaai-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-regulaai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-regulaai}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - regulaai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-regulaai} -d ${POSTGRES_DB:-regulaai}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  regulaai_pgdata:
